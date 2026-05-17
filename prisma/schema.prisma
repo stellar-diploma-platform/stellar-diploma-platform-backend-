@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model University {
+  id             String    @id @default(uuid())
+  name           String
+  email          String    @unique
+  passwordHash   String
+  walletAddress  String    @unique
+  accredited     Boolean   @default(false)
+  status         UniversityStatus @default(PENDING)
+  createdAt      DateTime  @default(now())
+  diplomas       Diploma[]
+
+  @@map("universities")
+}
+
+model Diploma {
+  id            String    @id @default(uuid())
+  tokenId       BigInt    @unique
+  studentWallet String
+  studentName   String
+  degree        String
+  major         String?
+  metadataHash  String
+  metadataUri   String
+  revoked       Boolean   @default(false)
+  issuedAt      DateTime  @default(now())
+  universityId  String
+  university    University @relation(fields: [universityId], references: [id])
+
+  @@map("diplomas")
+}
+
+model VerificationLog {
+  id         String   @id @default(uuid())
+  tokenId    BigInt
+  employer   String?
+  ipAddress  String?
+  verifiedAt DateTime @default(now())
+
+  @@map("verification_logs")
+}
+
+enum UniversityStatus {
+  PENDING
+  APPROVED
+  REMOVED
+}
